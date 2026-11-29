@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-register',
   templateUrl: './register.page.html',
+  styleUrls: ['./register.page.scss'],
   imports: [ReactiveFormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonInput, IonButton, IonImg]
 })
 export class RegisterPage {
@@ -24,12 +25,17 @@ export class RegisterPage {
   constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {}
 
   async takePhoto() {
-    const img = await Camera.getPhoto({
-      quality: 50, width: 300,
-      resultType: CameraResultType.DataUrl,
-      source: CameraSource.Camera
-    });
-    this.photo = img.dataUrl ?? '';
+    try {
+      const img = await Camera.getPhoto({
+        quality: 50,
+        width: 300,
+        resultType: CameraResultType.DataUrl,
+        source: CameraSource.Camera
+      });
+      this.photo = img.dataUrl ?? '';
+    } catch (e: any) {
+      this.error = 'Photo annulée ou caméra indisponible.';
+    }
   }
 
   async submit() {
@@ -38,7 +44,12 @@ export class RegisterPage {
       await this.auth.register({ ...v, age: Number(v.age), photo: this.photo } as any);
       this.router.navigate(['/']);
     } catch (e: any) {
-      this.error = e.message;
+      const messages: Record<string, string> = {
+        'auth/email-already-in-use': 'Cet e-mail est déjà utilisé. Connecte-toi.',
+        'auth/invalid-email': 'Adresse e-mail invalide.',
+        'auth/weak-password': 'Mot de passe trop faible (6 caractères minimum).'
+      };
+      this.error = messages[e.code] ?? e.message;
     }
   }
 }

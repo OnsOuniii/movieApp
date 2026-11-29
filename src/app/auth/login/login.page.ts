@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
+  styleUrls: ['./login.page.scss'],
   imports: [ReactiveFormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonInput, IonButton]
 })
 export class LoginPage {
@@ -23,7 +24,12 @@ export class LoginPage {
       await this.auth.login(this.form.value.email!, this.form.value.password!);
       this.router.navigate(['/']);
     } catch (e: any) {
-      this.error = e.message;
+      const messages: Record<string, string> = {
+        'auth/invalid-credential': 'E-mail ou mot de passe incorrect.',
+        'auth/user-not-found': 'Aucun compte avec cet e-mail.',
+        'auth/too-many-requests': 'Trop de tentatives, réessaie plus tard.'
+      };
+      this.error = messages[e.code] ?? e.message;
     }
   }
 }

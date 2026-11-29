@@ -1,5 +1,18 @@
+:host {
+  --c-darkest: #240902;
+  --c-dark: #37040E;
+  --c-accent: #620D14;
+  --c-light: #EFC3B9;
+}
+
+ion-header ion-toolbar {
+  --background: var(--c-dark);
+  --color: var(--c-light);
+  --border-width: 0;
+}
+
 ion-content {
-  --background: var(--ion-color-light);
+  --background: linear-gradient(180deg, var(--c-darkest) 0%, var(--c-dark) 100%);
 }
 
 .admin-container {
@@ -11,16 +24,19 @@ ion-content {
 }
 
 .card {
-  background: var(--ion-background-color, #fff);
+  background: var(--c-light);
+  color: var(--c-darkest);
   border-radius: 16px;
   padding: 18px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 
   h3 {
     margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--c-accent);
     font-size: 1.15rem;
     font-weight: 700;
-    color: var(--ion-color-primary);
+    color: var(--c-accent);
   }
 }
 
@@ -29,43 +45,110 @@ ion-list {
   padding: 0;
 }
 
-.user-item {
-  --padding-start: 0;
+.user-item,
+.movie-item {
   --background: transparent;
-  border-bottom: 1px solid var(--ion-color-light-shade);
-
-  ion-avatar {
-    width: 42px;
-    height: 42px;
-    margin-right: 12px;
-  }
+  --color: var(--c-darkest);
+  --padding-start: 0;
+  border-bottom: 1px solid rgba(98, 13, 20, 0.25);
 
   h4 {
     margin: 0;
     font-size: 0.98rem;
     font-weight: 600;
+    color: var(--c-darkest);
   }
 
   p {
     margin: 2px 0 0;
     font-size: 0.82rem;
-    color: var(--ion-color-medium);
+    color: var(--c-dark);
+    opacity: 0.75;
   }
+}
+
+.user-item ion-avatar {
+  width: 44px;
+  height: 44px;
+  margin-right: 12px;
+  border: 2px solid var(--c-accent);
+}
+
+.thumb {
+  width: 44px;
+  height: 64px;
+  margin-right: 12px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--c-accent);
 }
 
 .badge {
   display: inline-block;
   margin-left: 6px;
-  padding: 1px 8px;
+  padding: 1px 9px;
   border-radius: 999px;
   font-size: 0.7rem;
-  font-weight: 600;
-  background: var(--ion-color-primary);
-  color: #fff;
+  font-weight: 700;
+  background: var(--c-accent);
+  color: var(--c-light);
+  border: 1px solid var(--c-accent);
 }
 
 .badge.off {
-  background: var(--ion-color-danger);
+  background: transparent;
+  color: var(--c-accent);
+}
+
+.badge.admin {
+  background: var(--c-darkest);
+  border-color: var(--c-darkest);
+}
+
+ion-toggle {
+  --track-background: rgba(36, 9, 2, 0.3);
+  --track-background-checked: var(--c-accent);
+  --handle-background: var(--c-light);
+  --handle-background-checked: var(--c-light);
+}
+
+.search-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+
+  ion-input {
+    flex: 1;
+  }
+}
+
+ion-input,
+ion-textarea {
+  --color: var(--c-darkest);
+  --background: rgba(255, 255, 255, 0.45);
+  --border-color: var(--c-accent);
+  --highlight-color-focused: var(--c-accent);
+  --border-radius: 10px;
+  color: var(--c-darkest);
+}
+
+ion-button {
+  --background: var(--c-accent);
+  --background-hover: var(--c-dark);
+  --background-activated: var(--c-darkest);
+  --color: var(--c-light);
+  --border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+ion-button[fill='outline'] {
+  --background: transparent;
+  --color: var(--c-accent);
+  --border-color: var(--c-accent);
+  --border-width: 2px;
+  --background-hover: rgba(98, 13, 20, 0.12);
 }
 
 .movie-form {
@@ -73,27 +156,36 @@ ion-list {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 
-  ion-input {
-    --border-radius: 10px;
-  }
-
   .full {
     grid-column: 1 / -1;
   }
+}
 
-  ion-button {
-    --border-radius: 10px;
-    font-weight: 600;
-  }
+.empty {
+  margin: 0;
+  color: var(--c-dark);
+  opacity: 0.75;
+}
+
+.success,
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--c-accent);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .success {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(45, 211, 111, 0.15);
-  color: var(--ion-color-success-shade);
-  font-size: 0.9rem;
+  background: var(--c-light);
+  color: var(--c-accent);
+}
+
+.error {
+  background: var(--c-accent);
+  color: var(--c-light);
+  border-left-color: var(--c-light);
 }
 
 @media (max-width: 600px) {
