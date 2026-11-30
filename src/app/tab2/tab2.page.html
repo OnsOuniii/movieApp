@@ -1,23 +1,41 @@
 <ion-header>
-  <ion-toolbar><ion-title>Mes favoris</ion-title></ion-toolbar>
+  <ion-toolbar>
+    <ion-title>Mes favoris ({{ favorites.length }})</ion-title>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  @if (favorites.length === 0) {
-    <p class="ion-padding">Aucun film favori pour le moment.</p>
-  }
-  <ion-list>
-    @for (m of favorites; track m.id) {
-      <ion-item>
-        <ion-thumbnail slot="start"><img [src]="m.poster" /></ion-thumbnail>
-        <ion-label>
-          <h2>{{ m.title }}</h2>
-          <p>{{ m.year }} · {{ m.actors.join(', ') }}</p>
-        </ion-label>
-        <ion-button fill="clear" color="danger" slot="end" (click)="remove(m)">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-        </ion-button>
-      </ion-item>
+  <div class="wrap">
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
     }
-  </ion-list>
+
+    @if (loading) {
+      <p class="info">Chargement…</p>
+    } @else if (!favorites.length && !error) {
+      <p class="info">Aucun film favori pour le moment. Ajoute-en depuis l'onglet Films.</p>
+    }
+
+    <div class="grid">
+      @for (m of favorites; track m.id) {
+        <article class="movie">
+          @if (m.poster) {
+            <img [src]="m.poster" [alt]="m.title" />
+          } @else {
+            <div class="noposter">🎬</div>
+          }
+          <div class="body">
+            <h3>{{ m.title }}</h3>
+            <p>{{ m.year }}</p>
+            @if (m.actors?.length) {
+              <p class="actors">{{ m.actors.join(', ') }}</p>
+            }
+            <button class="remove" (click)="remove(m)">Retirer</button>
+          </div>
+        </article>
+      }
+    </div>
+
+  </div>
 </ion-content>

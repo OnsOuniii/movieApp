@@ -1,4 +1,3 @@
-
 <ion-header>
   <ion-toolbar>
     <ion-title>Matching</ion-title>
@@ -6,30 +5,61 @@
 </ion-header>
 
 <ion-content>
-  @if (matches.length === 0) {
-    <p class="ion-padding">
-      Aucun utilisateur au-dessus de 75 % de compatibilité.
-    </p>
-  } @else {
-    <ion-list>
-      @for (u of matches; track u.nom + u.prenom) {
-        <ion-item>
-          <ion-avatar slot="start">
-            <img
-              [src]="u.photo || 'https://ionicframework.com/docs/img/demos/avatar.svg'"
-              [alt]="u.prenom + ' ' + u.nom"
-            />
-          </ion-avatar>
+  <div class="wrap">
 
-          <ion-label>
-            {{ u.prenom }} {{ u.nom }}
-          </ion-label>
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
 
-          <ion-badge slot="end" color="success">
-            {{ u.score }} %
-          </ion-badge>
-        </ion-item>
+    @if (loading) {
+      <p class="info">Calcul en cours…</p>
+    } @else if (!error) {
+      @if (myFavCount === 0) {
+        <p class="info">Ajoute d'abord des films en favoris (onglet Films) pour voir tes correspondances.</p>
+      } @else {
+        <p class="info">
+          Utilisateurs avec plus de {{ minMatch }} % de correspondance
+          ({{ visible.length }})
+        </p>
+        <button class="toggle" (click)="toggleAll()">
+          {{ showAll ? 'Voir seulement les compatibles' : 'Voir tous les utilisateurs' }}
+        </button>
+
+        @if (!visible.length) {
+          <p class="info">Aucun utilisateur ne dépasse {{ minMatch }} % pour le moment.</p>
+        }
       }
-    </ion-list>
-  }
+    }
+
+    @for (m of visible; track m.uid) {
+      <article class="card">
+        <div class="head">
+          @if (m.photo) {
+            <img class="avatar" [src]="m.photo" alt="photo" />
+          } @else {
+            <div class="avatar empty">👤</div>
+          }
+          <div class="who">
+            <h3>{{ m.prenom }} {{ m.nom }}</h3>
+            <div class="bar"><span [style.width.%]="m.result.score"></span></div>
+          </div>
+          <div class="score" [class.ok]="m.result.score > minMatch">
+            {{ m.result.score | number: '1.0-0' }} %
+          </div>
+        </div>
+
+        <div class="chips">
+          <span>Films {{ m.result.detail.films | number: '1.0-0' }} %</span>
+          <span>Genres {{ m.result.detail.genres | number: '1.0-0' }} %</span>
+          <span>Acteurs {{ m.result.detail.acteurs | number: '1.0-0' }} %</span>
+          <span>Années {{ m.result.detail.annees | number: '1.0-0' }} %</span>
+        </div>
+
+        @if (m.result.commonFilms.length) {
+          <p class="common">En commun : {{ m.result.commonFilms.join(', ') }}</p>
+        }
+      </article>
+    }
+
+  </div>
 </ion-content>

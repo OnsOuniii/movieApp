@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { collection, getDocs, updateDoc, doc, setDoc, deleteDoc } from 'firebase/firestore';
 import {
@@ -19,6 +19,8 @@ import { namesToIds } from '../genres';
   ]
 })
 export class AdminPage implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
+
   users: any[] = [];
   movies: any[] = [];
   tmdbQuery = '';
@@ -34,6 +36,7 @@ export class AdminPage implements OnInit {
   }
 
   async ngOnInit() {
+    console.log('Projet Firebase utilisé :', environment.firebase.projectId);
     await this.loadUsers();
     await this.loadMovies();
   }
@@ -41,14 +44,18 @@ export class AdminPage implements OnInit {
   private setMessage(text: string, error = false) {
     this.message = text;
     this.isError = error;
+    this.cdr.detectChanges();
   }
 
   // ---------- Utilisateurs ----------
   async loadUsers() {
     try {
       const snap = await getDocs(collection(db, 'users'));
+      console.log('users trouvés :', snap.size);
       this.users = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      this.cdr.detectChanges();
     } catch (e: any) {
+      console.error('Erreur users :', e);
       this.setMessage('Erreur de chargement des utilisateurs : ' + e.message, true);
     }
   }
@@ -67,10 +74,13 @@ export class AdminPage implements OnInit {
   async loadMovies() {
     try {
       const snap = await getDocs(collection(db, 'movies'));
+      console.log('films trouvés :', snap.size);
       this.movies = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
         .sort((a: any, b: any) => (b.addedAt ?? 0) - (a.addedAt ?? 0));
+      this.cdr.detectChanges();
     } catch (e: any) {
+      console.error('Erreur films :', e);
       this.setMessage('Erreur de chargement des films : ' + e.message, true);
     }
   }
@@ -132,6 +142,7 @@ export class AdminPage implements OnInit {
       const data = await r.json();
       this.tmdbResults = (data.results ?? []).slice(0, 8);
       if (!this.tmdbResults.length) this.setMessage('Aucun résultat sur TMDB.', true);
+      this.cdr.detectChanges();
     } catch (e: any) {
       this.setMessage(e.message, true);
     }
@@ -162,4 +173,3 @@ export class AdminPage implements OnInit {
     }
   }
 }
-

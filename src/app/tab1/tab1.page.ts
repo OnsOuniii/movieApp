@@ -1,63 +1,76 @@
-
-import { Component, OnInit } from '@angular/core';
-
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonList,
-  IonItem,
-  IonThumbnail,
-  IonLabel,
-  IonButton,
-  IonIcon
-} from '@ionic/angular';
-
-import { addIcons } from 'ionicons';
-import { heart, heartOutline } from 'ionicons/icons';
-
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton } from '@ionic/angular';
 import { Movie, MoviesService } from '../services/movies';
+import { AuthService } from '../services/auth';
+import { auth } from '../firebase';
 
 @Component({
   selector: 'app-tab1',
   templateUrl: 'tab1.page.html',
-  imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonList,
-    IonItem,
-    IonThumbnail,
-    IonLabel,
-    IonButton,
-    IonIcon
-  ],
+  styleUrls: ['tab1.page.scss'],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton]
 })
-export class Tab1Page implements OnInit {
+export class Tab1Page {
+  private svc = inject(MoviesService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   movies: Movie[] = [];
   favIds = new Set<number>();
+  loading = true;
+  error = '';
 
-  constructor(private moviesService: MoviesService) {
-    addIcons({ heart, heartOutline });
+  async ionViewWillEnter() {
+    await this.load();
   }
 
-  async ngOnInit() {
-    this.movies = await this.moviesService.getCatalog();
-
-    const favs = await this.moviesService.getFavorites();
-    this.favIds = new Set(favs.map((f) => f.id));
-  }
-
-  async toggle(movie: Movie) {
-    const added = await this.moviesService.toggleFavorite(movie);
-
-    if (added) {
-      this.favIds.add(movie.id);
-    } else {
-      this.favIds.delete(movie.id);
+  async load() {
+    this.loading = true;
+    this.error = '';
+    try {
+      const [catalog, favs] = await Promise.all([
+        this.svc.getCatalog(),
+        this.svc.getFavorites()
+      ]);
+      console.log('films du catalogue :', catalog.length);
+      this.movies = catalog;
+      this.favIds = new Set(favs.map((f) => f.id));
+    } catch (e: any) {
+      console.error('Erreur chargement films :', e);
+      this.error = 'Erreur de chargement : ' + e.message;
     }
+    this.loading = false;
+    this.cdr.detectChanges();
+  }
+
+  isFav(m: Movie) {
+    return this.favIds.has(m.id);
+  }
+
+  async toggleFav(m: Movie) {
+    if (!auth.currentUser) {
+      this.error = 'Connecte-toi pour ajouter des favoris.';
+      this.cdr.detectChanges();
+      return;
+    }
+    try {
+      const added = await this.svc.toggleFavorite({ ...m });
+      const next = new Set(this.favIds);
+      if (added) next.add(m.id);
+      else next.delete(m.id);
+      this.favIds = next;
+      this.error = '';
+    } catch (e: any) {
+      console.error('Erreur favori :', e);
+      this.error = 'Erreur : ' + e.message;
+    }
+    this.cdr.detectChanges();
+  }
+
+  async logout() {
+    await this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

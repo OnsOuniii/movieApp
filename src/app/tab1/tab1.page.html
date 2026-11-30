@@ -1,20 +1,43 @@
 <ion-header>
-  <ion-toolbar><ion-title>Films</ion-title></ion-toolbar>
+  <ion-toolbar>
+    <ion-title>Films</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">Déconnexion</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <ion-list>
-    @for (m of movies; track m.id) {
-      <ion-item>
-        <ion-thumbnail slot="start"><img [src]="m.poster" /></ion-thumbnail>
-        <ion-label>
-          <h2>{{ m.title }}</h2>
-          <p>{{ m.year }}</p>
-        </ion-label>
-        <ion-button fill="clear" slot="end" (click)="toggle(m)">
-          <ion-icon slot="icon-only" [name]="favIds.has(m.id) ? 'heart' : 'heart-outline'"></ion-icon>
-        </ion-button>
-      </ion-item>
+  <div class="wrap">
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
     }
-  </ion-list>
+
+    @if (loading) {
+      <p class="info">Chargement…</p>
+    } @else if (!movies.length) {
+      <p class="info">Aucun film dans la base. L'administrateur peut en ajouter depuis /admin.</p>
+    }
+
+    <div class="grid">
+      @for (m of movies; track m.id) {
+        <article class="movie">
+          @if (m.poster) {
+            <img [src]="m.poster" [alt]="m.title" />
+          } @else {
+            <div class="noposter">🎬</div>
+          }
+          <div class="body">
+            <h3>{{ m.title }}</h3>
+            <p>{{ m.year }}</p>
+            <button class="heart" [class.on]="isFav(m)" (click)="toggleFav(m)">
+              {{ isFav(m) ? '♥ Favori' : '♡ Ajouter' }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+
+  </div>
 </ion-content>
