@@ -34,8 +34,14 @@ export class Tab1Page {
         this.svc.getCatalog(),
         this.svc.getFavorites()
       ]);
-      console.log('films du catalogue :', catalog.length);
-      this.movies = catalog;
+     console.log('Films du catalogue :', catalog.length);
+
+catalog.forEach(m => {
+  console.log('Film :', m.title);
+  console.log('Affiche :', m.poster);
+});
+
+this.movies = catalog;
       this.favIds = new Set(favs.map((f) => f.id));
     } catch (e: any) {
       console.error('Erreur chargement films :', e);

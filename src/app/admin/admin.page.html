@@ -1,103 +1,54 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-title>Administration</ion-title>
-  </ion-toolbar>
-</ion-header>
+<!-- LISTE DES FILMS -->
+<section class="card">
+  <h3>Films dans la base ({{ movies.length }})</h3>
 
-<ion-content>
-  <div class="admin-container">
+  <!-- BOUTON POUR COMPLÉTER LES AFFICHES MANQUANTES -->
+  <ion-button
+    expand="block"
+    color="secondary"
+    (click)="fillMissingPosters()"
+    [disabled]="isFillingPosters">
 
-    @if (message) {
-      <p [class]="isError ? 'error' : 'success'">{{ message }}</p>
+    {{ isFillingPosters
+      ? 'Recherche des affiches...'
+      : 'Compléter les affiches automatiquement' }}
+
+  </ion-button>
+
+  @if (!movies.length) {
+    <p class="empty">Aucun film pour le moment.</p>
+  }
+
+  <ion-list>
+    @for (m of movies; track m.id) {
+      <ion-item class="movie-item" lines="none">
+
+        @if (m.poster) {
+          <img
+            slot="start"
+            class="thumb"
+            [src]="m.poster"
+            alt="Affiche du film" />
+        }
+
+        <ion-label>
+          <h4>
+            {{ m.title }}
+            <span class="badge">{{ m.year }}</span>
+          </h4>
+
+          <p>{{ m.genres?.join(', ') }}</p>
+        </ion-label>
+
+        <ion-button
+          slot="end"
+          size="small"
+          fill="outline"
+          (click)="deleteMovie(m)">
+          Supprimer
+        </ion-button>
+
+      </ion-item>
     }
-
-    <section class="card">
-      <h3>Utilisateurs ({{ users.length }})</h3>
-      <ion-list>
-        @for (u of users; track u.id) {
-          <ion-item class="user-item" lines="none">
-            @if (u.photo) {
-              <ion-avatar slot="start">
-                <img [src]="u.photo" alt="photo" />
-              </ion-avatar>
-            }
-            <ion-label>
-              <h4>
-                {{ u.prenom }} {{ u.nom }}
-                <span class="badge" [class.off]="!u.isActive">
-                  {{ u.isActive ? 'Actif' : 'Désactivé' }}
-                </span>
-                @if (u.role === 'admin') { <span class="badge admin">Admin</span> }
-              </h4>
-              <p>{{ u.email }}</p>
-            </ion-label>
-            <ion-toggle
-              slot="end"
-              [checked]="u.isActive"
-              [disabled]="u.id === currentUid"
-              (ionChange)="toggle(u, $event.detail.checked)">
-            </ion-toggle>
-          </ion-item>
-        }
-      </ion-list>
-    </section>
-
-    <section class="card">
-      <h3>Importer un film depuis TMDB</h3>
-      <div class="search-row">
-        <ion-input fill="outline" label="Titre du film" labelPlacement="floating"
-          [(ngModel)]="tmdbQuery" (keyup.enter)="searchTmdb()"></ion-input>
-        <ion-button (click)="searchTmdb()">Chercher</ion-button>
-      </div>
-      <ion-list>
-        @for (m of tmdbResults; track m.id) {
-          <ion-item class="movie-item" lines="none">
-            @if (m.poster_path) {
-              <img slot="start" class="thumb" [src]="'https://image.tmdb.org/t/p/w92' + m.poster_path" alt="affiche" />
-            }
-            <ion-label>
-              <h4>{{ m.title }}</h4>
-              <p>{{ m.release_date }}</p>
-            </ion-label>
-            <ion-button slot="end" size="small" (click)="importTmdb(m)">Importer</ion-button>
-          </ion-item>
-        }
-      </ion-list>
-    </section>
-
-    <section class="card">
-      <h3>Ajouter un film manuellement</h3>
-      <div class="movie-form">
-        <ion-input class="full" fill="outline" label="Titre" labelPlacement="floating" [(ngModel)]="movie.title"></ion-input>
-        <ion-input fill="outline" label="Année" type="number" labelPlacement="floating" [(ngModel)]="movie.year"></ion-input>
-        <ion-input fill="outline" label="Genres (séparés par des virgules)" labelPlacement="floating" [(ngModel)]="movie.genres"></ion-input>
-        <ion-input class="full" fill="outline" label="Acteurs (séparés par des virgules)" labelPlacement="floating" [(ngModel)]="movie.actors"></ion-input>
-        <ion-input class="full" fill="outline" label="URL de l'affiche" labelPlacement="floating" [(ngModel)]="movie.poster"></ion-input>
-        <ion-textarea class="full" fill="outline" label="Résumé" labelPlacement="floating" [rows]="3" [(ngModel)]="movie.overview"></ion-textarea>
-        <ion-button class="full" expand="block" (click)="addMovie()">Ajouter</ion-button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h3>Films dans la base ({{ movies.length }})</h3>
-      @if (!movies.length) {
-        <p class="empty">Aucun film pour le moment.</p>
-      }
-      <ion-list>
-        @for (m of movies; track m.id) {
-          <ion-item class="movie-item" lines="none">
-            @if (m.poster) {
-              <img slot="start" class="thumb" [src]="m.poster" alt="affiche" />
-            }
-            <ion-label>
-              <h4>{{ m.title }} <span class="badge">{{ m.year }}</span></h4>
-              <p>{{ m.genres?.join(', ') }}</p>
-            </ion-label>
-            <ion-button slot="end" size="small" fill="outline" (click)="deleteMovie(m)">Supprimer</ion-button>
-          </ion-item>
-        }
-      </ion-list>
-    </section>
-
-  </div>
-</ion-content>
+  </ion-list>
+</section>

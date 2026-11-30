@@ -24,7 +24,7 @@
       @for (m of movies; track m.id) {
         <article class="movie">
           @if (m.poster) {
-            <img [src]="m.poster" [alt]="m.title" />
+            <img [src]="m.poster" [alt]="m.title" loading="lazy" (error)="m.poster = ''" />
           } @else {
             <div class="noposter">🎬</div>
           }
