@@ -45,7 +45,7 @@ export class Tab1Page implements OnInit {
   }
 
   async ngOnInit() {
-    this.movies = await this.moviesService.getPopular();
+    this.movies = await this.moviesService.getCatalog();
 
     const favs = await this.moviesService.getFavorites();
     this.favIds = new Set(favs.map((f) => f.id));

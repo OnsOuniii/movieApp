@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { collection, getDocs, updateDoc, doc, addDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, getDocs, updateDoc, doc, setDoc, deleteDoc } from 'firebase/firestore';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel,
   IonToggle, IonInput, IonTextarea, IonButton, IonAvatar
 } from '@ionic/angular';
 import { auth, db } from '../firebase';
 import { environment } from '../../environments/environment';
+import { namesToIds } from '../genres';
 
 @Component({
   selector: 'app-admin',
@@ -86,10 +87,14 @@ export class AdminPage implements OnInit {
       return;
     }
     try {
-      await addDoc(collection(db, 'movies'), {
+      const names = this.toList(this.movie.genres);
+      const movieId = Date.now();
+      await setDoc(doc(db, 'movies', 'manual_' + movieId), {
+        movieId,
         title: this.movie.title.trim(),
         year: Number(this.movie.year),
-        genres: this.toList(this.movie.genres),
+        genres: names,
+        genreIds: namesToIds(names),
         actors: this.toList(this.movie.actors),
         poster: this.movie.poster.trim(),
         overview: this.movie.overview.trim(),
@@ -107,6 +112,7 @@ export class AdminPage implements OnInit {
   }
 
   async deleteMovie(m: any) {
+    if (!confirm(`Supprimer « ${m.title} » de la base ?`)) return;
     try {
       await deleteDoc(doc(db, 'movies', m.id));
       this.movies = this.movies.filter((x) => x.id !== m.id);
@@ -138,10 +144,12 @@ export class AdminPage implements OnInit {
       if (!r.ok) throw new Error(`TMDB a répondu ${r.status}`);
       const d = await r.json();
       await setDoc(doc(db, 'movies', 'tmdb_' + d.id), {
+        movieId: d.id,
         tmdbId: d.id,
         title: d.title,
-        year: d.release_date ? Number(d.release_date.slice(0, 4)) : null,
+        year: d.release_date ? Number(d.release_date.slice(0, 4)) : 0,
         genres: (d.genres ?? []).map((g: any) => g.name),
+        genreIds: (d.genres ?? []).map((g: any) => g.id),
         actors: (d.credits?.cast ?? []).slice(0, 5).map((a: any) => a.name),
         poster: d.poster_path ? 'https://image.tmdb.org/t/p/w342' + d.poster_path : '',
         overview: d.overview ?? '',
@@ -154,3 +162,4 @@ export class AdminPage implements OnInit {
     }
   }
 }
+
